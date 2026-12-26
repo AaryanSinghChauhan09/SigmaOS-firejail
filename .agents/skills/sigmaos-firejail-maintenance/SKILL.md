@@ -14,8 +14,8 @@ Use this skill whenever modifying `SigmaOS-firejail` code, manifests, tests, or 
 - **Rust Safety Guard (`#![forbid(unsafe_code)]`):** Yes
 - **Provides:** `firejail`, `sandbox`, `seccomp-profiles`
 - **Depends On:** `SigmaOS-bubblewrap`
-- **Test Evidence:** 11 AAA lib tests + 5 CLI integration tests; fmt/clippy clean; e2e-verified through sigmaos-bwrap (dry-run argv, live unshare exec)
-- **Next Milestone:** seccomp fd filter compilation (libseccomp-style BPF), Landlock protocol enforcement, per-mount noexec/nosuid flags
+- **Test Evidence:** 12 AAA lib tests + 5 CLI integration tests; fmt/clippy clean; `seccomp` (`--seccomp-default`), `nonewprivs` (`--new-session`), `landlock_ro`/`landlock_rw` plan policy, e2e-verified through `sigmaos-bwrap`
+- **Next Milestone:** Kernel seccomp-bpf fd compilation and Landlock ruleset syscalls in `SigmaOS-bubblewrap` exec backend
 
 ## 2. Source of Truth
 
@@ -30,7 +30,7 @@ Use this skill whenever modifying `SigmaOS-firejail` code, manifests, tests, or 
 - **SigmaOS Core Mandates:**
   - **No Demo & No Stub:** ship real, tested code; never leave `todo!()` or dummy outputs.
   - **SigmaOS Identity Only:** never leak upstream/external project names into shipped code, comments, or UI. Maintain `GPL-3.0-or-later`.
-  - **SOLID, GRASP & Systems Discipline:** Single Responsibility, Interface Segregation, Separation of Mechanism & Policy, Fail-Fast, Secure Defaults, DRY/KISS/YAGNI.
+  - **SOLID, GRASP & Systems Discipline:** Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion, Separation of Mechanism & Policy, Law of Demeter, CQS/CQRS, Composition over Inheritance, Gall's Law, Power of Ten, Deutsch Limit, Rule of Three, Boy Scout Rule, FIRST + AAA, Fail-Fast, Secure Defaults, DRY/KISS/YAGNI.
   - **Git & Security Hygiene:** single `main` branch (feature branches only for isolated tests, merged after passing), zero hardcoded secrets, no stale tags/releases.
 - **Domain-Specific Rules:**
   - Zero hardcoded secrets, tokens, or default passwords; hold ephemeral live credentials in volatile `/run` and never copy live credentials to installed targets.
