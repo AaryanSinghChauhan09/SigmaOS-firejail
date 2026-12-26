@@ -2,7 +2,7 @@
 
 - **Description:** Firejail-compatible application sandbox — seccomp-bpf profiles, mount/PID/namespace isolation, protocol whitelists, profile DB
 - **Language:** rust · **Maturity:** Beta
-- **Implementation:** Rust crate — 4 source file(s), ~1371 non-empty LOC
+- **Implementation:** Rust crate — 4 source file(s), ~1423 non-empty LOC
 - **Tests:** `tests/` present
 - **Provides:** `firejail`, `sandbox`, `seccomp-profiles`
 - **Depends on:** `SigmaOS-bubblewrap`
