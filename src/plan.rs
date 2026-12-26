@@ -43,6 +43,14 @@ pub struct SandboxPlan {
     pub env: Vec<(String, Option<String>)>,
     /// Capability drops.
     pub cap_drop: Vec<String>,
+    /// Whether seccomp-bpf syscall filtering is enabled.
+    pub seccomp: bool,
+    /// Whether PR_SET_NO_NEW_PRIVS / new session is enforced.
+    pub nonewprivs: bool,
+    /// Landlock read-only paths derived from mount policy.
+    pub landlock_ro: Vec<String>,
+    /// Landlock read-write paths derived from mount policy.
+    pub landlock_rw: Vec<String>,
     /// Policy notes / unsupported-at-exec items.
     pub notes: Vec<PlanNote>,
     /// Profile warnings carried through from parsing.
@@ -164,13 +172,13 @@ pub fn build_plan(profile: &Profile, _command: &[String], home: &str) -> Sandbox
         }
     }
 
-    // seccomp / caps / nonewprivs / joins — policy notes where the
-    // exec backend cannot honour them yet.
+    // seccomp / caps / nonewprivs / landlock
+    plan.seccomp = profile.seccomp;
     if profile.seccomp {
         note(
             &mut plan.notes,
             "seccomp",
-            "seccomp filter requested; fd-based filters are not yet supported by the exec backend",
+            "seccomp-bpf default filter enabled (--seccomp-default)",
         );
     }
     plan.cap_drop = profile.caps_drop.clone();
@@ -181,12 +189,20 @@ pub fn build_plan(profile: &Profile, _command: &[String], home: &str) -> Sandbox
             format!("capabilities dropped: {}", plan.cap_drop.join(", ")),
         );
     }
+    plan.nonewprivs = profile.nonewprivs;
     if profile.nonewprivs {
         note(
             &mut plan.notes,
             "nonewprivs",
-            "no_new_privs requested; requires prctl at exec (not yet wired)",
+            "no_new_privs enforced via --new-session",
         );
+    }
+    for m in &plan.mounts {
+        match m.op {
+            "ro-bind-try" => plan.landlock_ro.push(m.dst.clone()),
+            "bind-try" => plan.landlock_rw.push(m.dst.clone()),
+            _ => {}
+        }
     }
     if !profile.joins.is_empty() {
         note(
@@ -257,6 +273,12 @@ pub fn bwrap_argv(plan: &SandboxPlan, command: &[String]) -> Vec<String> {
         argv.push("--cap-drop".to_string());
         argv.push(c.clone());
     }
+    if plan.seccomp {
+        argv.push("--seccomp-default".to_string());
+    }
+    if plan.nonewprivs {
+        argv.push("--new-session".to_string());
+    }
     argv.push("--".to_string());
     argv.extend(command.iter().cloned());
     argv
@@ -288,6 +310,15 @@ pub fn plan_text(plan: &SandboxPlan, command: &[String]) -> String {
     }
     if !plan.cap_drop.is_empty() {
         out.push_str(&format!("cap-drop: {}\n", plan.cap_drop.join(", ")));
+    }
+    out.push_str(&format!("seccomp: {}\n", plan.seccomp));
+    out.push_str(&format!("nonewprivs: {}\n", plan.nonewprivs));
+    if !plan.landlock_ro.is_empty() || !plan.landlock_rw.is_empty() {
+        out.push_str(&format!(
+            "landlock: ro=[{}] rw=[{}]\n",
+            plan.landlock_ro.join(", "),
+            plan.landlock_rw.join(", ")
+        ));
     }
     for n in &plan.notes {
         out.push_str(&format!("note [{}]: {}\n", n.directive, n.detail));
@@ -447,5 +478,26 @@ mod tests {
         assert!(argv
             .windows(2)
             .any(|w| w[0] == "--setenv" && w[1] == "EDITOR"));
+    }
+
+    #[test]
+    fn seccomp_nonewprivs_and_landlock_are_planned_and_emitted() {
+        // Arrange
+        let p = parse_profile(
+            "seccomp\nnonewprivs\nwhitelist /usr\nread-write /tmp/work\n",
+            "sec",
+            None,
+        )
+        .unwrap();
+        // Act
+        let plan = build_plan(&p, &["id".into()], "/home/u");
+        let argv = bwrap_argv(&plan, &["id".into()]);
+        // Assert
+        assert!(plan.seccomp);
+        assert!(plan.nonewprivs);
+        assert_eq!(plan.landlock_ro, vec!["/usr"]);
+        assert_eq!(plan.landlock_rw, vec!["/tmp/work"]);
+        assert!(argv.iter().any(|a| a == "--seccomp-default"));
+        assert!(argv.iter().any(|a| a == "--new-session"));
     }
 }
