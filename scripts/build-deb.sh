@@ -79,7 +79,7 @@ Architecture: ${ARCH}
 Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
-Depends: libc6
+Depends: libc6, sigmaos-bubblewrap
 Description: SigmaOS firejail-compatible application sandbox
  sigmaos-firejail sandboxes commands via firejail-style profiles:
  seccomp-bpf rules, mount/PID/namespace isolation planning, protocol
