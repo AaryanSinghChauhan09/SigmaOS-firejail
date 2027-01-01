@@ -3,7 +3,7 @@
 - **Description:** Firejail-compatible application sandbox — seccomp-bpf profiles, mount/PID/namespace isolation, protocol whitelists, profile DB
 - **Language:** rust · **Maturity:** Beta
 - **Implementation:** Rust crate — 4 source file(s), ~1423 non-empty LOC
-- **Tests:** `tests/` present
+- **Tests:** `tests/` present · ships a `.deb` via `scripts/build-deb.sh`
 - **Provides:** `firejail`, `sandbox`, `seccomp-profiles`
 - **Depends on:** `SigmaOS-bubblewrap`
 
@@ -21,6 +21,11 @@ seccomp fd filter compilation (libseccomp-style BPF), Landlock protocol enforcem
 cargo build --release
 cargo run --release --
 # or install: cargo install --path .
+```
+
+```sh
+scripts/build-deb.sh        # emits ./<pkg>_<ver>_*.deb
+sudo apt install ./*.deb      # Debian-track install
 ```
 
 ## What's next
