@@ -26,3 +26,16 @@
 ## What's next
 
 - seccomp fd filter compilation, Landlock protocol enforcement, per-mount noexec/nosuid flags, `caps.keep` semantics, profile `include` globbing.
+
+<!-- sigmaos-whats-next:begin -->
+
+## What's next
+
+- **Declared maturity:** `Beta`
+- **Next milestone:** seccomp fd filter compilation (libseccomp-style BPF), Landlock protocol enforcement, per-mount noexec/nosuid flags
+- **Test evidence:** 11 AAA lib tests + 5 CLI integration tests; fmt/clippy clean; e2e-verified through sigmaos-bwrap (dry-run argv, live unshare exec)
+- Declared next milestone: seccomp fd filter compilation (libseccomp-style BPF), Landlock protocol enforcement, per-mount noexec/nosuid flags
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
+<!-- sigmaos-whats-next:end -->
