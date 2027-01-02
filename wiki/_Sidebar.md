@@ -1,6 +1,7 @@
 ## SigmaOS-firejail
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-firejail — Development Plan
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-firejail — Regression Matrix
 - [SIGMAOS-FIREJAIL_Wiki](SIGMAOS-FIREJAIL_Wiki.md) — SigmaOS-SigmaOS-firejail Component Wiki
 
