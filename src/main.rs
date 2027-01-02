@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 //! sigmaos-firejail — sandbox commands via firejail-style profiles.
 
 use sigmaos_firejail_lib::plan::{plan_json, plan_text};
